@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#4F46E5" />
+    <title>Thổi Nước Điện Thoại - Water Eject Tool</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --primary-2: #6366F1;
+            --primary-light: #A5B4FC;
+            --primary-dark: #3730A3;
+            --secondary: #06B6D4;
+            --secondary-light: #67E8F9;
+            --success: #10B981;
+            --danger: #EF4444;
+            --warning: #F59E0B;
+            --light: #F9FAFB;
+            --dark: #0B1020;
+            --dark-2: #111827;
+            --gray: #6B7280;
+            --muted: #9CA3AF;
+            --card: rgba(255, 255, 255, 0.9);
+            --card-dark: rgba(26, 32, 44, 0.85);
+            --ring: rgba(79, 70, 229, 0.35);
+            --card-shadow: 0 10px 30px rgba(16, 24, 40, 0.15);
+            --card-hover-shadow: 0 18px 40px rgba(16, 24, 40, 0.2);
+            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { box-sizing: border-box; }
+        html, body { margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, 'Apple Color Emoji', 'Segoe UI Emoji';
+            background: radial-gradient(1200px 800px at 20% -10%, #7c83ff33, transparent),
+                        radial-gradient(1200px 800px at 120% 10%, #06b6d433, transparent),
+                        linear-gradient(135deg, #5b5bd1 0%, #764ba2 100%);
+            color: var(--dark-2);
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: url('data:image/svg+xml,%3Csvg width="56" height="56" viewBox="0 0 56 56" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%23ffffff" fill-opacity="0.04"%3E%3Cpath d="M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E');
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        body.dark {
+            background: radial-gradient(1200px 800px at 20% -10%, #23295a66, transparent),
+                        radial-gradient(1200px 800px at 120% 10%, #0e749066, transparent),
+                        linear-gradient(135deg, #0b1020 0%, #1b2340 100%);
+            color: var(--light);
+        }
+
+        .wave-animation {
+            position: fixed;
+            bottom: -10px; left: 0; width: 100%; height: 60px;
+            background: url('data:image/svg+xml;utf8,<svg viewBox="0 0 1200 120" xmlns="http://www.w3.org/2000/svg"><path d="M0,0V46.29c47.79,22.2,103.59,32.17,158,28,70.36-5.37,136.33-33.31,206.8-37.5C438.64,32.43,512.34,53.67,583,72.05c69.27,18,138.3,24.88,209.4,13.08,36.15-6,69.85-17.84,104.45-29.34C989.49,25,1113-14.29,1200,52.47V0Z" opacity=".25" fill="%23ffffff"/><path d="M0,0V15.81C13,36.92,27.64,56.86,47.69,72.05,99.41,111.27,165,111,224.58,91.58c31.15-10.15,60.09-26.07,89.67-39.8,40.92-19,84.73-46,130.83-49.67,36.26-2.85,70.9,9.42,98.6,31.56,31.77,25.39,62.32,62,103.63,73,40.44,10.79,81.35-6.69,119.13-24.28s75.16-39,116.92-43.05c59.73-5.85,113.28,22.88,168.9,38.84,30.2,8.66,59,6.17,87.09-7.5,22.43-10.89,48-26.93,60.65-49.24V0Z" opacity=".5" fill="%23ffffff"/><path d="M0,0V5.63C149.93,59,314.09,71.32,475.83,42.57c43-7.64,84.23-20.12,127.61-26.46,59-8.63,112.48,12.24,165.56,35.4C827.93,77.22,886,95.24,951.2,90c86.53-7,172.46-45.71,248.8-84.81V0Z" fill="%23ffffff"/></svg>') repeat-x;
+            animation: wave 12s linear infinite;
+            z-index: -1;
+            opacity: 0.35;
+            pointer-events: none;
+        }
+        @keyframes wave { 0% { background-position-x: 0; } 100% { background-position-x: 1200px; } }
+
+        .container {
+            position: relative;
+            width: 100%;
+            max-width: 480px;
+            background: var(--card);
+            backdrop-filter: blur(12px) saturate(120%);
+            -webkit-backdrop-filter: blur(12px) saturate(120%);
+            border-radius: 20px;
+            padding: 22px;
+            box-shadow: var(--card-shadow);
+            transition: var(--transition);
+            overflow: hidden;
+        }
+        .container:hover { box-shadow: var(--card-hover-shadow); }
+        body.dark .container { background: var(--card-dark); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45); }
+        .container::before {
+            content: '';
+            position: absolute; inset: 0; height: 4px; background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+
+        .header { margin-bottom: 16px; }
+        h1 {
+            margin: 0 0 6px; font-size: 24px; font-weight: 800; letter-spacing: 0.2px; color: var(--primary);
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+        }
+        body.dark h1 { color: var(--primary-light); }
+        .device-info { font-size: 13px; color: var(--muted); display: flex; align-items: center; justify-content: center; gap: 6px; }
+        body.dark .device-info { color: #cbd5e1; }
+
+        .mode-selector { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--light); border-radius: 12px; padding: 4px; margin-bottom: 14px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.06); }
+        body.dark .mode-selector { background: rgba(55, 65, 81, 0.5); }
+        .mode-btn { padding: 9px 10px; border: 0; background: transparent; border-radius: 10px; font-weight: 700; cursor: pointer; transition: var(--transition); color: var(--gray); font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        body.dark .mode-btn { color: #cbd5e1; }
+        .mode-btn.active { background: #fff; color: var(--primary); box-shadow: 0 4px 10px rgba(79, 70, 229, 0.18); }
+        body.dark .mode-btn.active { background: #0f172a; color: var(--primary-light); box-shadow: 0 4px 10px rgba(129, 140, 248, 0.22); }
+
+        .control-group { background: var(--light); border-radius: 14px; padding: 12px; margin-bottom: 12px; text-align: left; box-shadow: 0 4px 10px rgba(0,0,0,0.06); transition: var(--transition); }
+        body.dark .control-group { background: rgba(55, 65, 81, 0.5); }
+        .control-group:hover { transform: translateY(-1px); box-shadow: 0 6px 14px rgba(0,0,0,0.1); }
+        .control-label { display: flex; align-items: center; gap: 8px; font-weight: 700; margin-bottom: 8px; color: var(--dark-2); font-size: 14px; }
+        body.dark .control-label { color: var(--light); }
+        .control-label i { color: var(--primary-2); width: 16px; text-align: center; font-size: 14px; }
+        body.dark .control-label i { color: var(--primary-light); }
+
+        .slider-container { display: flex; align-items: center; gap: 10px; }
+        .slider { flex: 1; height: 6px; border-radius: 999px; background: #E5E7EB; outline: none; -webkit-appearance: none; appearance: none; }
+        body.dark .slider { background: #4B5563; }
+        .slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 18px; height: 18px; border-radius: 50%; background: linear-gradient(180deg, var(--primary), var(--primary-dark)); border: 2px solid #fff; box-shadow: 0 2px 6px rgba(79, 70, 229, 0.35); transition: var(--transition); }
+        .slider::-moz-range-thumb { width: 18px; height: 18px; border: 2px solid #fff; border-radius: 50%; background: var(--primary); cursor: pointer; box-shadow: 0 2px 6px rgba(79, 70, 229, 0.35); }
+        .slider::-webkit-slider-thumb:hover { transform: scale(1.05); box-shadow: 0 3px 10px rgba(79, 70, 229, 0.4); }
+        .slider-value { min-width: 40px; text-align: center; font-weight: 800; color: var(--primary-2); font-size: 13px; }
+        body.dark .slider-value { color: var(--primary-light); }
+
+        .preset-buttons { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+        .preset-btn { flex: 1; min-width: 60px; padding: 7px 8px; border: 0; background: white; border-radius: 10px; font-weight: 700; cursor: pointer; transition: var(--transition); box-shadow: 0 2px 6px rgba(0,0,0,0.06); color: var(--dark-2); font-size: 12px; }
+        body.dark .preset-btn { background: rgba(17, 24, 39, 0.75); color: var(--light); }
+        .preset-btn:hover { background: var(--primary); color: white; transform: translateY(-1px); box-shadow: 0 5px 12px rgba(79, 70, 229, 0.35); }
+
+        .select-container { position: relative; margin-top: 8px; }
+        select { width: 100%; padding: 9px 36px 9px 12px; border: 2px solid #E5E7EB; border-radius: 10px; background: white; font-weight: 600; appearance: none; cursor: pointer; transition: var(--transition); color: var(--dark-2); font-size: 13px; }
+        body.dark select { background: rgba(17, 24, 39, 0.75); border-color: #475569; color: var(--light); }
+        select:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 4px var(--ring); }
+        .select-icon { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--gray); pointer-events: none; font-size: 12px; }
+
+        .toggle-container { display: flex; gap: 16px; margin-top: 8px; flex-wrap: wrap; }
+        .toggle-label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; font-size: 13px; }
+        .toggle { position: relative; width: 40px; height: 20px; background: #E5E7EB; border-radius: 999px; transition: var(--transition); box-shadow: inset 0 1px 2px rgba(0,0,0,0.08); }
+        body.dark .toggle { background: #4B5563; }
+        .toggle-slider { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; background: white; border-radius: 50%; transition: var(--transition); box-shadow: 0 1px 4px rgba(0,0,0,0.2); }
+        input[type="checkbox"] { display: none; }
+        input[type="checkbox"]:checked + .toggle { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); }
+        input[type="checkbox"]:checked + .toggle .toggle-slider { transform: translateX(20px); }
+
+        .action-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0; }
+        .btn { padding: 11px 12px; border: 0; border-radius: 12px; font-weight: 800; font-size: 14px; cursor: pointer; transition: var(--transition); display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff; box-shadow: 0 6px 18px rgba(79, 70, 229, 0.35); }
+        .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(79, 70, 229, 0.45); }
+        .btn-danger { background: linear-gradient(135deg, var(--danger), #DC2626); color: #fff; box-shadow: 0 6px 18px rgba(239, 68, 68, 0.35); }
+        .btn-danger:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(239, 68, 68, 0.45); }
+        .btn-secondary { background: #fff; color: var(--dark-2); border: 2px solid #E5E7EB; font-size: 13px; }
+        body.dark .btn-secondary { background: rgba(17, 24, 39, 0.75); color: var(--light); border-color: #475569; }
+        .btn-secondary:hover { background: var(--light); transform: translateY(-1px); }
+        body.dark .btn-secondary:hover { background: rgba(55, 65, 81, 0.6); }
+
+        .progress-container { margin: 14px 0; }
+        .progress-bar { height: 8px; background: #E5E7EB; border-radius: 999px; overflow: hidden; box-shadow: inset 0 1px 3px rgba(0,0,0,0.1); }
+        body.dark .progress-bar { background: #4B5563; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--secondary)); width: 0%; transition: width 0.4s ease; border-radius: 999px; }
+        .status { font-weight: 700; margin-top: 8px; display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--gray); font-size: 13px; }
+        body.dark .status { color: #cbd5e1; }
+        .status.active { color: var(--success); }
+
+        .water-level, .decibel-meter { margin: 12px 0; text-align: left; }
+        .meter-bar { height: 10px; background: #E5E7EB; border-radius: 999px; overflow: hidden; margin-top: 6px; box-shadow: inset 0 1px 3px rgba(0,0,0,0.1); }
+        body.dark .meter-bar { background: #4B5563; }
+        .water-fill { height: 100%; background: linear-gradient(90deg, var(--secondary), var(--primary)); width: 0%; transition: width 0.6s ease; border-radius: 999px; }
+        .decibel-fill { height: 100%; background: linear-gradient(90deg, var(--warning), var(--danger)); width: 0%; transition: width 0.25s ease; border-radius: 999px; }
+
+        .tips-section { background: var(--light); border-radius: 14px; padding: 12px; margin-top: 14px; text-align: left; box-shadow: 0 4px 10px rgba(0,0,0,0.06); }
+        body.dark .tips-section { background: rgba(55, 65, 81, 0.5); }
+        .tips-title { font-weight: 800; margin-bottom: 8px; color: var(--primary-2); display: flex; align-items: center; gap: 8px; font-size: 14px; }
+        body.dark .tips-title { color: var(--primary-light); }
+        .tips-list { list-style: none; padding-left: 0; }
+        .tips-list li { margin-bottom: 6px; display: flex; align-items: flex-start; gap: 8px; font-size: 12px; }
+        .tips-list i { color: var(--success); margin-top: 1px; font-size: 12px; }
+
+        .features { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 14px; }
+        .feature-btn { padding: 9px; border: none; background: #fff; border-radius: 12px; font-weight: 800; cursor: pointer; transition: var(--transition); box-shadow: 0 3px 8px rgba(0,0,0,0.06); display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--dark-2); font-size: 12px; }
+        body.dark .feature-btn { background: rgba(17, 24, 39, 0.75); color: var(--light); }
+        .feature-btn:hover { background: var(--primary); color: #fff; transform: translateY(-1px); box-shadow: 0 8px 16px rgba(79, 70, 229, 0.35); }
+
+        .intro-section { background: var(--light); border-radius: 14px; padding: 12px; margin-bottom: 12px; text-align: left; box-shadow: 0 4px 10px rgba(0,0,0,0.06); }
+        body.dark .intro-section { background: rgba(55, 65, 81, 0.5); }
+        .intro-header { font-weight: 800; margin-bottom: 8px; color: var(--primary-2); display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 14px; }
+        body.dark .intro-header { color: var(--primary-light); }
+        .intro-content { display: none; font-size: 13px; color: var(--dark-2); }
+        body.dark .intro-content { color: #e5e7eb; }
+        .intro-content.show { display: block; }
+        .intro-list { list-style: none; margin-top: 8px; padding-left: 0; }
+        .intro-list li { margin-bottom: 6px; display: flex; align-items: flex-start; gap: 8px; font-size: 12px; }
+        .intro-list i { color: var(--success); margin-top: 1px; font-size: 12px; }
+
+        /* Modal */
+        .modal { display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.5); z-index: 1000; justify-content: center; align-items: center; padding: 16px; }
+        .modal-content { background: #fff; border-radius: 16px; padding: 20px; max-width: 380px; width: 100%; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.25); position: relative; animation: modalFadeIn 0.25s ease; }
+        body.dark .modal-content { background: #0b1020; color: var(--light); }
+        @keyframes modalFadeIn { from { opacity: 0; transform: translateY(6px) scale(0.98);} to { opacity: 1; transform: translateY(0) scale(1);} }
+        .modal-close { position: absolute; top: 10px; right: 10px; background: none; border: none; font-size: 20px; color: var(--muted); cursor: pointer; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; transition: var(--transition); }
+        .modal-close:hover { background: rgba(0,0,0,0.08); color: var(--danger); }
+        .modal-icon { margin: 14px 0; font-size: 42px; }
+        .modal-text { margin-bottom: 14px; line-height: 1.45; font-size: 14px; white-space: pre-line; }
+        .modal-btn { padding: 11px 24px; border: none; border-radius: 12px; background: var(--primary); color: white; font-weight: 800; cursor: pointer; transition: var(--transition); font-size: 14px; display: block; margin: 0 auto; min-width: 140px; box-shadow: 0 6px 18px rgba(79, 70, 229, 0.35); }
+        .modal-btn:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: 0 10px 24px rgba(79, 70, 229, 0.45); }
+
+        /* Loader (lds-ellipsis) */
+        .lds-ellipsis { display: inline-block; position: relative; width: 80px; height: 20px; }
+        .lds-ellipsis div { position: absolute; top: 8px; width: 10px; height: 10px; border-radius: 50%; background: var(--primary); animation-timing-function: cubic-bezier(0, 1, 1, 0); }
+        .lds-ellipsis div:nth-child(1) { left: 8px; animation: lds-ellipsis1 0.6s infinite; }
+        .lds-ellipsis div:nth-child(2) { left: 8px; animation: lds-ellipsis2 0.6s infinite; }
+        .lds-ellipsis div:nth-child(3) { left: 32px; animation: lds-ellipsis2 0.6s infinite; }
+        .lds-ellipsis div:nth-child(4) { left: 56px; animation: lds-ellipsis3 0.6s infinite; }
+        @keyframes lds-ellipsis1 { 0% { transform: scale(0); } 100% { transform: scale(1); } }
+        @keyframes lds-ellipsis2 { 0% { transform: translate(0, 0); } 100% { transform: translate(24px, 0); } }
+        @keyframes lds-ellipsis3 { 0% { transform: scale(1); } 100% { transform: scale(0); } }
+
+        /* Animated Checkmark (kept) */
+        .success-checkmark { width: 60px; height: 90px; margin: 0 auto; }
+        .success-checkmark .check-icon { width: 60px; height: 60px; position: relative; border-radius: 50%; box-sizing: content-box; border: 3px solid #4CAF50; animation: check-border 0.75s ease-in-out; }
+        @keyframes check-border { 0% { border-color: transparent; } 100% { border-color: #4CAF50; } }
+        .success-checkmark .check-icon::before { top: 2px; left: -1px; width: 22px; transform-origin: 100% 50%; border-radius: 100px 0 0 100px; }
+        .success-checkmark .check-icon::after { top: 0; left: 22px; width: 44px; transform-origin: 0 50%; border-radius: 0 100px 100px 0; animation: rotate-circle 4.25s ease-in; }
+        .success-checkmark .check-icon::before, 
+        .success-checkmark .check-icon::after { content: ''; height: 75px; position: absolute; background: #FFFFFF; transform: rotate(-45deg); transition: background 0.3s ease; }
+        body.dark .success-checkmark .check-icon::before, 
+        body.dark .success-checkmark .check-icon::after { background: #333; }
+        .success-checkmark .check-icon .icon-line { height: 4px; background-color: #4CAF50; display: block; border-radius: 2px; position: absolute; z-index: 10; transition: width 0.75s ease, left 0.75s ease, top 0.75s ease; }
+        .success-checkmark .check-icon .icon-line.line-tip { top: 34px; left: 10px; width: 18px; transform: rotate(45deg); animation: icon-line-tip 0.75s ease-in-out; }
+        .success-checkmark .check-icon .icon-line.line-long { top: 28px; right: 6px; width: 35px; transform: rotate(-45deg); animation: icon-line-long 0.75s ease-in-out; }
+        .success-checkmark .check-icon .icon-circle { top: -3px; left: -3px; z-index: 10; width: 60px; height: 60px; border-radius: 50%; position: absolute; box-sizing: content-box; border: 3px solid rgba(76, 175, 80, .5); animation: circle-border 0.75s ease-in-out; }
+        @keyframes circle-border { 0% { border-color: transparent; } 100% { border-color: rgba(76, 175, 80, .5); } }
+        .success-checkmark .check-icon .icon-fix { top: 6px; width: 4px; left: 20px; z-index: 1; height: 65px; position: absolute; transform: rotate(-45deg); background-color: #FFFFFF; transition: background 0.3s ease; }
+        body.dark .success-checkmark .check-icon .icon-fix { background-color: #333; }
+        @keyframes rotate-circle { 0% { transform: rotate(-45deg); } 5% { transform: rotate(-45deg); } 12% { transform: rotate(-405deg); } 100% { transform: rotate(-405deg); } }
+        @keyframes icon-line-tip { 0% { width: 0; left: 1px; top: 14px; } 54% { width: 0; left: 1px; top: 14px; } 70% { width: 37px; left: -6px; top: 27px; } 84% { width: 13px; left: 16px; top: 36px; } 100% { width: 18px; left: 10px; top: 34px; } }
+        @keyframes icon-line-long { 0% { width: 0; right: 34px; top: 40px; } 65% { width: 0; right: 34px; top: 40px; } 84% { width: 41px; right: 0px; top: 26px; } 100% { width: 35px; right: 6px; top: 28px; } }
+        body.dark .success-checkmark .check-icon { border-color: #2e7d32; }
+        body.dark .success-checkmark .check-icon .icon-line { background-color: #2e7d32; }
+        body.dark .success-checkmark .check-icon .icon-circle { border-color: rgba(46, 125, 50, 0.5); }
+
+        /* Accessibility */
+        .btn:focus-visible, .preset-btn:focus-visible, .mode-btn:focus-visible, select:focus-visible, .feature-btn:focus-visible, .modal-btn:focus-visible { outline: 3px solid var(--secondary-light); outline-offset: 2px; }
+        .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+        /* Responsive */
+        @media (max-width: 520px) { .container { padding: 16px; } h1 { font-size: 22px; } .features { grid-template-columns: 1fr; } .action-buttons { grid-template-columns: 1fr; } .preset-buttons { justify-content: space-between; } .preset-btn { flex: 0 0 calc(33.333% - 4px); } }
+        @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+    </style>
+</head>
+<body>
+    <div class="wave-animation"></div>
+    <div class="container" role="application" aria-label="Công cụ thổi nước điện thoại">
+        <div class="header">
+            <h1><i class="fas fa-mobile-alt"></i> Thổi Nước Điện Thoại</h1>
+            <div class="device-info">
+                <i class="fas fa-info-circle"></i>
+                <span id="deviceInfo">Thiết bị: Đang phát hiện...</span>
+            </div>
+        </div>
+
+        <div class="mode-selector" role="tablist" aria-label="Chế độ">
+            <button class="mode-btn active" id="manualModeBtn" role="tab" aria-selected="true">
+                <i class="fas fa-hand-paper"></i> Thủ Công
+            </button>
+            <button class="mode-btn" id="autoModeBtn" role="tab" aria-selected="false">
+                <i class="fas fa-robot"></i> Tự Động
+            </button>
+        </div>
+
+        <div class="intro-section">
+            <div class="intro-header" id="introToggle" role="button" tabindex="0" aria-expanded="false">
+                <i class="fas fa-tools"></i> Giới Thiệu Công Cụ
+            </div>
+            <div class="intro-content" id="introContent">
+                <p>Công cụ sử dụng âm thanh tần số cao để thổi bay nước khỏi loa điện thoại an toàn, hiệu quả.</p>
+                <ul class="intro-list">
+                    <li><i class="fas fa-check-circle"></i> <strong>Sine:</strong> Mềm mại</li>
+                    <li><i class="fas fa-check-circle"></i> <strong>Square:</strong> Mạnh mẽ</li>
+                    <li><i class="fas fa-check-circle"></i> <strong>Sawtooth:</strong> Siêu mạnh</li>
+                    <li><i class="fas fa-check-circle"></i> <strong>Triangle:</strong> Cân bằng</li>
+                    <li><i class="fas fa-check-circle"></i> <strong>Power:</strong> Cực mạnh</li>
+                    <li><i class="fas fa-check-circle"></i> <strong>Burst:</strong> Bùng nổ</li>
+                    <li><i class="fas fa-check-circle"></i> <strong>Progressive:</strong> Tiến triển</li>
+                    <li><i class="fas fa-check-circle"></i> <strong>Random:</strong> Ngẫu nhiên</li>
+                    <li><i class="fas fa-check-circle"></i> <strong>Ultra:</strong> Siêu cao tần</li>
+                    <li><i class="fas fa-check-circle"></i> <strong>Deep:</strong> Sâu</li>
+                    <li><i class="fas fa-check-circle"></i> <strong>Pulse:</strong> Xung</li>
+                    <li><i class="fas fa-check-circle"></i> <strong>Hybrid:</strong> Lai</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="control-group">
+            <div class="control-label">
+                <i class="fas fa-sliders-h"></i> Tần số (Hz)
+            </div>
+            <div class="slider-container">
+                <input type="range" class="slider" id="frequency" min="20" max="300" value="165" step="5" aria-label="Tần số" />
+                <div class="slider-value" id="freqValue" aria-live="polite">165</div>
+            </div>
+            <div class="preset-buttons">
+                <button class="preset-btn" id="preset150">150Hz</button>
+                <button class="preset-btn" id="preset165">165Hz</button>
+                <button class="preset-btn" id="preset200">200Hz</button>
+                <button class="preset-btn" id="preset250">250Hz</button>
+                <button class="preset-btn" id="preset300">300Hz</button>
+            </div>
+        </div>
+
+        <div class="control-group">
+            <div class="control-label">
+                <i class="fas fa-water"></i> Loại sóng âm
+            </div>
+            <div class="select-container">
+                <select id="waveType" aria-label="Loại sóng âm">
+                    <option value="sine">Sine (Mềm mại)</option>
+                    <option value="square">Square (Mạnh mẽ)</option>
+                    <option value="sawtooth">Sawtooth (Siêu mạnh)</option>
+                    <option value="triangle">Triangle (Cân bằng)</option>
+                    <option value="power">Power (Cực mạnh)</option>
+                    <option value="burst">Burst (Bùng nổ)</option>
+                    <option value="progressive">Progressive Burst</option>
+                    <option value="random">Random Burst</option>
+                    <option value="ultra">Ultra (Siêu cao tần)</option>
+                    <option value="deep">Deep (Sâu)</option>
+                    <option value="pulse">Pulse (Xung)</option>
+                    <option value="hybrid">Hybrid (Lai)</option>
+                </select>
+                <i class="fas fa-chevron-down select-icon"></i>
+            </div>
+        </div>
+
+        <div class="control-group">
+            <div class="control-label">
+                <i class="fas fa-balance-scale"></i> Cân bằng loa
+            </div>
+            <div class="slider-container">
+                <input type="range" class="slider" id="balance" min="-1" max="1" value="0" step="0.1" aria-label="Cân bằng loa" />
+                <div class="slider-value" id="balanceValue">Trung tâm</div>
+            </div>
+        </div>
+
+        <div class="control-group">
+            <div class="control-label">
+                <i class="fas fa-bolt"></i> Cường độ rung
+            </div>
+            <div class="slider-container">
+                <input type="range" class="slider" id="powerLevel" min="1" max="5" value="1" step="1" aria-label="Cường độ" />
+                <div class="slider-value" id="powerValue">1</div>
+            </div>
+        </div>
+
+        <div class="control-group">
+            <div class="control-label">
+                <i class="fas fa-volume-up"></i> Âm lượng (%)
+            </div>
+            <div class="slider-container">
+                <input type="range" class="slider" id="volume" min="0" max="100" value="100" aria-label="Âm lượng" />
+                <div class="slider-value" id="volValue">100</div>
+            </div>
+        </div>
+
+        <div class="control-group">
+            <div class="control-label">
+                <i class="fas fa-clock"></i> Thời gian (giây)
+            </div>
+            <div class="slider-container">
+                <input type="range" class="slider" id="duration" min="10" max="60" value="30" step="5" aria-label="Thời gian" />
+                <div class="slider-value" id="durValue">30</div>
+            </div>
+        </div>
+
+        <div class="control-group">
+            <div class="control-label">
+                <i class="fas fa-cog"></i> Tùy chọn thêm
+            </div>
+            <div class="toggle-container">
+                <label class="toggle-label">
+                    <input type="checkbox" id="vibrateToggle" />
+                    <div class="toggle"><div class="toggle-slider"></div></div>
+                    <span>Rung</span>
+                </label>
+                <label class="toggle-label">
+                    <input type="checkbox" id="sweepToggle" />
+                    <div class="toggle"><div class="toggle-slider"></div></div>
+                    <span>Quét tần số</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <button class="btn btn-primary" id="startBtn">
+                <i class="fas fa-play"></i> Bắt Đầu
+            </button>
+            <button class="btn btn-danger" id="stopBtn" style="display:none;">
+                <i class="fas fa-stop"></i> Dừng
+            </button>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-bar"><div class="progress-fill" id="progressBar"></div></div>
+            <div class="status" id="status" aria-live="polite">
+                <i class="fas fa-check-circle"></i> Sẵn sàng
+            </div>
+        </div>
+
+        <div class="water-level">
+            <div class="control-label"><i class="fas fa-tint"></i> Mức nước ước tính</div>
+            <div class="meter-bar"><div class="water-fill" id="waterBar"></div></div>
+            <div style="display:flex;justify-content:space-between;margin-top:4px;font-size:11px;color:var(--muted);">
+                <span>0%</span>
+                <span id="waterPercent">0%</span>
+                <span>100%</span>
+            </div>
+        </div>
+
+        <div class="decibel-meter">
+            <div class="control-label"><i class="fas fa-volume-up"></i> Mức âm thanh</div>
+            <div class="meter-bar"><div class="decibel-fill" id="dbBar"></div></div>
+            <div style="display:flex;justify-content:space-between;margin-top:4px;font-size:11px;color:var(--muted);">
+                <span>0 dB</span>
+                <span id="dbValue">0 dB</span>
+                <span>120 dB</span>
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <button class="btn btn-secondary" id="testSoundBtn"><i class="fas fa-headphones"></i> Test Ngắn</button>
+            <button class="btn btn-secondary" id="optimizeDeviceBtn"><i class="fas fa-cogs"></i> Tối Ưu</button>
+        </div>
+
+        <div class="tips-section">
+            <div class="tips-title"><i class="fas fa-lightbulb"></i> Mẹo Sử Dụng</div>
+            <ul class="tips-list">
+                <li><i class="fas fa-check"></i> Tăng âm lượng tối đa</li>
+                <li><i class="fas fa-check"></i> Úp loa điện thoại xuống</li>
+                <li><i class="fas fa-check"></i> Tháo ốp lưng nếu có</li>
+                <li><i class="fas fa-check"></i> Sử dụng ở nơi khô ráo</li>
+            </ul>
+        </div>
+
+        <div class="features">
+            <button class="feature-btn" id="guide"><i class="fas fa-book"></i> Hướng Dẫn</button>
+            <button class="feature-btn" id="deviceDetails"><i class="fas fa-info"></i> Thiết Bị</button>
+            <button class="feature-btn" id="darkMode"><i class="fas fa-moon"></i> Tối</button>
+            <button class="feature-btn" id="fullscreen"><i class="fas fa-expand"></i> Toàn Màn</button>
+        </div>
+    </div>
+
+    <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-text">
+        <div class="modal-content">
+            <button class="modal-close" id="modal-close" aria-label="Đóng">&times;</button>
+            <div class="modal-icon" id="modal-icon"></div>
+            <div class="modal-text" id="modal-text"></div>
+            <button class="modal-btn" id="modal-ok">OK</button>
+        </div>
+    </div>
+
+    <script>
+        // Giữ nguyên và bổ sung tính năng để mượt hơn
+        let audioCtx;
+        let oscillator;
+        let gainNode;
+        let harmonicOscillators = [];
+        let isPlaying = false;
+        let progressInterval;
+        let vibrateInterval;
+        let sweepInterval;
+        let autoSequenceInterval;
+        let waterDecreaseInterval;
+        let customWave = null;
+        let balanceNode; // Stereo panner
+        let analyser;
+        let dbInterval;
+
+        const manualModeBtn = document.getElementById('manualModeBtn');
+        const autoModeBtn = document.getElementById('autoModeBtn');
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const frequencySlider = document.getElementById('frequency');
+        const freqValue = document.getElementById('freqValue');
+        const powerLevelSlider = document.getElementById('powerLevel');
+        const powerValue = document.getElementById('powerValue');
+        const volumeSlider = document.getElementById('volume');
+        const volValue = document.getElementById('volValue');
+        const durationSlider = document.getElementById('duration');
+        const durValue = document.getElementById('durValue');
+        const waveTypeSelect = document.getElementById('waveType');
+        const vibrateToggle = document.getElementById('vibrateToggle');
+        const sweepToggle = document.getElementById('sweepToggle');
+        const progressBar = document.getElementById('progressBar');
+        const status = document.getElementById('status');
+        const guideBtn = document.getElementById('guide');
+        const deviceDetailsBtn = document.getElementById('deviceDetails');
+        const darkModeBtn = document.getElementById('darkMode');
+        const fullscreenBtn = document.getElementById('fullscreen');
+        const preset150 = document.getElementById('preset150');
+        const preset165 = document.getElementById('preset165');
+        const preset200 = document.getElementById('preset200');
+        const preset250 = document.getElementById('preset250');
+        const preset300 = document.getElementById('preset300');
+        const deviceInfo = document.getElementById('deviceInfo');
+        const modal = document.getElementById('modal');
+        const modalText = document.getElementById('modal-text');
+        const modalIcon = document.getElementById('modal-icon');
+        const modalOk = document.getElementById('modal-ok');
+        const modalClose = document.getElementById('modal-close');
+        const testSoundBtn = document.getElementById('testSoundBtn');
+        const optimizeDeviceBtn = document.getElementById('optimizeDeviceBtn');
+        const waterPercent = document.getElementById('waterPercent');
+        const waterBar = document.getElementById('waterBar');
+        const introToggle = document.getElementById('introToggle');
+        const introContent = document.getElementById('introContent');
+        const balanceSlider = document.getElementById('balance');
+        const balanceValue = document.getElementById('balanceValue');
+        const dbValue = document.getElementById('dbValue');
+        const dbBar = document.getElementById('dbBar');
+
+        // Auto detect device
+        let deviceType = 'Không xác định';
+        const ua = navigator.userAgent;
+        if (/(tablet|ipad|playbook|silk)|(android(?!.*mobi))/i.test(ua)) deviceType = 'Tablet';
+        else if (/Mobile|iP(hone|od)|Android|BlackBerry|IEMobile|Kindle|Silk-Accelerated|(hpw|web)OS|Opera M(obi|ini)/.test(ua)) deviceType = 'Mobile';
+        else deviceType = 'Desktop';
+        deviceType += /iPhone|iPad|iPod/i.test(ua) ? ' (iOS)' : /Android/i.test(ua) ? ' (Android)' : '';
+        deviceInfo.textContent = 'Thiết bị phát hiện: ' + deviceType;
+
+        // Collapsible intro (click + keyboard)
+        const toggleIntro = () => {
+            const isOpen = introContent.classList.toggle('show');
+            introToggle.setAttribute('aria-expanded', String(isOpen));
+        };
+        introToggle.addEventListener('click', toggleIntro);
+        introToggle.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleIntro(); } });
+
+        // Resume AudioContext on interaction
+        const resumeAudioIfNeeded = async () => {
+            if (audioCtx && audioCtx.state === 'suspended') {
+                try { await audioCtx.resume(); } catch (err) {
+                    console.error('Failed to resume AudioContext:', err);
+                    showModal('error', 'Không thể khởi động âm thanh. Vui lòng thử lại.');
+                }
+            }
+        };
+        document.body.addEventListener('touchstart', resumeAudioIfNeeded, { passive: true });
+        document.body.addEventListener('click', resumeAudioIfNeeded);
+
+        // UI bindings
+        frequencySlider.addEventListener('input', () => {
+            freqValue.textContent = frequencySlider.value;
+            if (isPlaying && !sweepToggle.checked) updateFrequency();
+        });
+        balanceSlider.addEventListener('input', () => {
+            const val = parseFloat(balanceSlider.value);
+            balanceValue.textContent = val < 0 ? 'Trái' : val > 0 ? 'Phải' : 'Trung tâm';
+            if (isPlaying) updateBalance(val);
+        });
+        powerLevelSlider.addEventListener('input', () => {
+            powerValue.textContent = powerLevelSlider.value;
+            if (isPlaying) updateHarmonics();
+        });
+        volumeSlider.addEventListener('input', () => {
+            volValue.textContent = volumeSlider.value;
+            if (isPlaying) updateVolume();
+        });
+        durationSlider.addEventListener('input', () => { durValue.textContent = durationSlider.value; });
+        waveTypeSelect.addEventListener('change', () => { if (isPlaying) { stopOscillators(); updateWaveType(); startOscillators(); } });
+        preset150.addEventListener('click', () => setPreset(150));
+        preset165.addEventListener('click', () => setPreset(165));
+        preset200.addEventListener('click', () => setPreset(200));
+        preset250.addEventListener('click', () => setPreset(250));
+        preset300.addEventListener('click', () => setPreset(300));
+        function setPreset(freq) { frequencySlider.value = freq; freqValue.textContent = freq; if (isPlaying && !sweepToggle.checked) updateFrequency(); }
+
+        modalOk.addEventListener('click', () => { modal.style.display = 'none'; });
+        modalClose.addEventListener('click', () => { stopEjection(); modal.style.display = 'none'; });
+
+        function showModal(type, text) {
+            modal.style.display = 'flex';
+            modalText.textContent = text;
+            modalIcon.innerHTML = '';
+            modalIcon.classList.remove('success-checkmark');
+            modalOk.style.display = type === 'success' ? 'block' : 'none';
+            modalClose.style.display = type === 'loading' ? 'block' : 'block';
+            if (type === 'loading') {
+                modalIcon.innerHTML = '<div class="lds-ellipsis"><div></div><div></div><div></div><div></div></div>';
+            } else if (type === 'success') {
+                modalIcon.classList.add('success-checkmark');
+                modalIcon.innerHTML = '<div class="check-icon"><span class="icon-line line-tip"></span><span class="icon-line line-long"></span><div class="icon-circle"></div><div class="icon-fix"></div></div>';
+            } else if (type === 'error') {
+                modalIcon.innerHTML = '<i class="fas fa-exclamation-triangle" style="color: var(--danger);"></i>';
+                modalOk.style.display = 'block';
+                modalClose.style.display = 'block';
+            }
+        }
+
+        // Mode switching
+        manualModeBtn.addEventListener('click', () => { switchMode('manual'); });
+        autoModeBtn.addEventListener('click', () => { switchMode('auto'); });
+        function switchMode(mode) {
+            const isManual = mode === 'manual';
+            manualModeBtn.classList.toggle('active', isManual);
+            manualModeBtn.setAttribute('aria-selected', String(isManual));
+            autoModeBtn.classList.toggle('active', !isManual);
+            autoModeBtn.setAttribute('aria-selected', String(!isManual));
+            startBtn.style.display = isManual ? 'block' : 'none';
+            if (!isManual && !isPlaying) { startEjection(); startAutoSequence(); }
+        }
+
+        startBtn.addEventListener('click', async () => { startEjection(); });
+
+        function createOscillators() {
+            oscillator = audioCtx.createOscillator();
+            gainNode = audioCtx.createGain();
+            balanceNode = audioCtx.createStereoPanner ? audioCtx.createStereoPanner() : null;
+            analyser = audioCtx.createAnalyser();
+            analyser.fftSize = 256;
+
+            oscillator.connect(gainNode);
+            if (balanceNode) {
+                gainNode.connect(balanceNode);
+                balanceNode.connect(audioCtx.destination);
+                // split to analyser for meter
+                balanceNode.connect(analyser);
+            } else {
+                gainNode.connect(audioCtx.destination);
+                gainNode.connect(analyser);
+            }
+
+            // Clear previous harmonics
+            harmonicOscillators.forEach(h => { try { h.stop(0); } catch(_){} try { h.disconnect(); } catch(_){} });
+            harmonicOscillators = [];
+        }
+
+        async function startEjection() {
+            if (!audioCtx) {
+                try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+                catch (err) { console.error('Failed to create AudioContext:', err); showModal('error', 'Trình duyệt không hỗ trợ âm thanh. Vui lòng thử trình duyệt khác.'); return; }
+            }
+            if (audioCtx.state === 'suspended') {
+                try { await audioCtx.resume(); } catch (err) { console.error('Failed to resume AudioContext:', err); showModal('error', 'Vui lòng tương tác với trang để khởi động âm thanh.'); return; }
+            }
+            if (!isPlaying) {
+                try {
+                    createOscillators();
+                    updateWaveType();
+                    updateFrequency();
+                    updateVolume();
+                    updateHarmonics();
+                    startOscillators();
+                    isPlaying = true;
+                    startBtn.style.display = 'none';
+                    stopBtn.style.display = 'block';
+                    status.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang thổi nước...';
+                    status.classList.add('active');
+                    showModal('loading', 'Đang xử lý...');
+                    startProgress();
+                    if (vibrateToggle.checked && 'vibrate' in navigator) {
+                        vibrateInterval = setInterval(() => navigator.vibrate(200), 300);
+                    }
+                    if (sweepToggle.checked) { startFrequencySweep(); }
+                    startWaterSimulation();
+                    startDbMonitor();
+                } catch (err) {
+                    console.error('Error starting ejection:', err);
+                    showModal('error', 'Lỗi khởi động. Vui lòng thử lại.');
+                }
+            }
+        }
+
+        function startOscillators() { try { oscillator.start(); } catch(_){} harmonicOscillators.forEach(h => { try { h.start(); } catch(_){} }); }
+        function stopOscillators() { try { oscillator.stop(0); } catch(_){} harmonicOscillators.forEach(h => { try { h.stop(0); } catch(_){} }); }
+
+        stopBtn.addEventListener('click', () => { stopEjection(); });
+        function stopEjection() {
+            if (isPlaying) {
+                stopOscillators();
+                isPlaying = false;
+                startBtn.style.display = manualModeBtn.classList.contains('active') ? 'block' : 'none';
+                stopBtn.style.display = 'none';
+                status.innerHTML = '<i class="fas fa-check-circle"></i> Đã dừng';
+                status.classList.remove('active');
+                resetProgress();
+                clearInterval(vibrateInterval);
+                clearInterval(sweepInterval);
+                clearInterval(autoSequenceInterval);
+                clearInterval(waterDecreaseInterval);
+                clearInterval(dbInterval);
+                modal.style.display = 'none';
+                waterPercent.textContent = '0%';
+                waterBar.style.width = '0%';
+                dbValue.textContent = '0 dB';
+                dbBar.style.width = '0%';
+            }
+        }
+
+        function updateFrequency() {
+            const baseFreq = parseFloat(frequencySlider.value);
+            oscillator.frequency.setValueAtTime(baseFreq, audioCtx.currentTime);
+            harmonicOscillators.forEach((h, i) => { try { h.frequency.setValueAtTime(baseFreq * (i + 2), audioCtx.currentTime); } catch(_){} });
+        }
+
+        function updateVolume() {
+            if (!gainNode) return;
+            const v = volumeSlider.value / 100;
+            gainNode.gain.setValueAtTime(v, audioCtx.currentTime);
+            // Safely apply to harmonic gains if attached
+            harmonicOscillators.forEach(h => {
+                if (h.gainNode && typeof h.harmonic === 'number') {
+                    const scale = 1 / (h.harmonic * 2);
+                    h.gainNode.gain.setValueAtTime(v * scale, audioCtx.currentTime);
+                }
+            });
+        }
+
+        function updateWaveType() {
+            const type = waveTypeSelect.value;
+            if (!audioCtx || !oscillator) return;
+            if (type === 'power') {
+                const real = new Float32Array(9); const imag = new Float32Array(9);
+                real.set([0, 1, 0.5, 0.3, 0.2, 0.1, 0.05, 0.03, 0.02]);
+                customWave = audioCtx.createPeriodicWave(real, imag); oscillator.setPeriodicWave(customWave);
+            } else if (type === 'ultra') {
+                const real = new Float32Array(15); const imag = new Float32Array(15);
+                real.set([0, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2, 0.15, 0.1, 0.08, 0.06, 0.05, 0.04, 0.03, 0.02]);
+                customWave = audioCtx.createPeriodicWave(real, imag); oscillator.setPeriodicWave(customWave);
+            } else if (type === 'hybrid') {
+                const real = new Float32Array(12); const imag = new Float32Array(12);
+                real.set([0, 0.8, 0.4, 0.6, 0.2, 0.5, 0.15, 0.4, 0.1, 0.3, 0.08, 0.2]);
+                customWave = audioCtx.createPeriodicWave(real, imag); oscillator.setPeriodicWave(customWave);
+            } else {
+                oscillator.type = type === 'progressive' || type === 'random' || type === 'burst' || type === 'pulse' || type === 'deep' ? (type === 'deep' ? 'sine' : 'square') : type;
+            }
+        }
+
+        function updateHarmonics() {
+            const power = parseInt(powerLevelSlider.value, 10);
+            const type = waveTypeSelect.value;
+            const baseFreq = parseFloat(frequencySlider.value);
+            // remove existing
+            harmonicOscillators.forEach(h => { try { h.stop(0); } catch(_){} try { h.disconnect(); } catch(_){} });
+            harmonicOscillators = [];
+
+            const connectThrough = (node) => {
+                const gain = audioCtx.createGain();
+                if (balanceNode) { gain.connect(balanceNode); } else { gain.connect(audioCtx.destination); }
+                // also feed analyser via balanceNode already
+                node.connect(gain);
+                return gain;
+            };
+
+            const pushHarm = (osc, gain, harmonicIndex) => {
+                osc.gainNode = gain; // attach for volume updates
+                osc.harmonic = harmonicIndex;
+                harmonicOscillators.push(osc);
+            };
+
+            if (type === 'burst') {
+                for (let i = 0; i < power * 2; i++) {
+                    const o = audioCtx.createOscillator(); o.type = 'square'; o.frequency.value = baseFreq * (i + 1.5);
+                    const g = connectThrough(o); g.gain.value = 0.3 / (i + 1); pushHarm(o, g, i + 1);
+                }
+            } else if (type === 'progressive') {
+                for (let i = 0; i < power * 2; i++) {
+                    const o = audioCtx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = baseFreq * (i + 1.2);
+                    const g = connectThrough(o); const now = audioCtx.currentTime; g.gain.setValueAtTime(0.05 / (i + 1), now); g.gain.linearRampToValueAtTime(0.3 / (i + 1), now + 2); pushHarm(o, g, i + 1);
+                }
+            } else if (type === 'random') {
+                const waveTypes = ['sine', 'square', 'sawtooth', 'triangle'];
+                for (let i = 0; i < power * 3; i++) {
+                    const o = audioCtx.createOscillator(); o.type = waveTypes[Math.floor(Math.random() * waveTypes.length)]; o.frequency.value = baseFreq * (0.5 + Math.random() * (i + 1));
+                    const g = connectThrough(o); g.gain.value = Math.random() * 0.2; pushHarm(o, g, i + 1);
+                }
+            } else if (type === 'deep') {
+                for (let i = 0; i < power; i++) {
+                    const o = audioCtx.createOscillator(); o.type = 'sine'; o.frequency.value = baseFreq * (0.5 + i * 0.3);
+                    const g = connectThrough(o); g.gain.value = 0.4 / (i + 1); pushHarm(o, g, i + 1);
+                }
+            } else if (type === 'pulse') {
+                for (let i = 0; i < power * 2; i++) {
+                    const o = audioCtx.createOscillator(); o.type = 'square'; o.frequency.value = baseFreq * (i + 1);
+                    const g = connectThrough(o);
+                    const now = audioCtx.currentTime;
+                    g.gain.setValueAtTime(0, now);
+                    g.gain.linearRampToValueAtTime(0.3 / (i + 1), now + 0.05);
+                    g.gain.linearRampToValueAtTime(0, now + 0.1);
+                    g.gain.linearRampToValueAtTime(0.3 / (i + 1), now + 0.15);
+                    g.gain.linearRampToValueAtTime(0, now + 0.2);
+                    pushHarm(o, g, i + 1);
+                }
+            } else {
+                for (let i = 0; i < power; i++) {
+                    const o = audioCtx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = baseFreq * (i + 2);
+                    const g = connectThrough(o); g.gain.value = 0.2 / (i + 2); pushHarm(o, g, i + 2);
+                }
+            }
+
+            if (isPlaying) { harmonicOscillators.forEach(h => { try { h.start(); } catch(_){} }); }
+        }
+
+        function updateBalance(val) {
+            if (balanceNode && typeof balanceNode.pan?.setValueAtTime === 'function') {
+                balanceNode.pan.setValueAtTime(val, audioCtx.currentTime);
+            }
+        }
+
+        function startProgress() {
+            let width = 0; const totalTime = durationSlider.value * 1000; const stepTime = 100; const steps = totalTime / stepTime; const increment = 100 / steps;
+            clearInterval(progressInterval);
+            progressInterval = setInterval(() => { if (width >= 100) { clearInterval(progressInterval); status.innerHTML = '<i class="fas fa-check-circle"></i> Hoàn thành!'; stopEjection(); showModal('success', 'Thổi nước thành công!'); } else { width += increment; progressBar.style.width = width + '%'; } }, stepTime);
+        }
+        function resetProgress() { clearInterval(progressInterval); progressBar.style.width = '0%'; }
+
+        function startFrequencySweep() {
+            let currentFreq = 150; const maxFreq = 300; const step = 5; const intervalTime = 50;
+            clearInterval(sweepInterval);
+            sweepInterval = setInterval(() => {
+                if (!isPlaying) return;
+                currentFreq = (currentFreq + step) % (maxFreq + step);
+                if (currentFreq === 0) currentFreq = 150;
+                frequencySlider.value = currentFreq; freqValue.textContent = currentFreq; updateFrequency();
+            }, intervalTime);
+        }
+
+        function startWaterSimulation() {
+            let waterLevel = 100; waterPercent.textContent = waterLevel + '%'; waterBar.style.width = waterLevel + '%';
+            clearInterval(waterDecreaseInterval);
+            waterDecreaseInterval = setInterval(() => {
+                if (!isPlaying || waterLevel <= 0) { clearInterval(waterDecreaseInterval); return; }
+                const base = Math.random() * 6 + 4; // 4-10%
+                const powerFactor = parseInt(powerLevelSlider.value, 10) * 0.8; // scale by power
+                const decrease = Math.min(12, base + powerFactor);
+                waterLevel -= decrease; if (waterLevel < 0) waterLevel = 0;
+                waterPercent.textContent = Math.round(waterLevel) + '%';
+                waterBar.style.width = waterLevel + '%';
+            }, 1000);
+        }
+
+        function startAutoSequence() {
+            const presets = [150, 165, 200, 250, 300]; let index = 0;
+            clearInterval(autoSequenceInterval);
+            autoSequenceInterval = setInterval(() => {
+                if (!isPlaying) return;
+                index = (index + 1) % presets.length; setPreset(presets[index]);
+                const waveTypes = ['sine', 'square', 'sawtooth', 'triangle', 'power', 'burst', 'progressive', 'random', 'ultra', 'deep', 'pulse', 'hybrid'];
+                waveTypeSelect.value = waveTypes[Math.floor(Math.random() * waveTypes.length)];
+                updateWaveType();
+                powerLevelSlider.value = Math.floor(Math.random() * 5) + 1; powerValue.textContent = powerLevelSlider.value; updateHarmonics();
+            }, 10000);
+        }
+
+        function startDbMonitor() {
+            if (!analyser) return;
+            const dataArray = new Uint8Array(analyser.fftSize);
+            clearInterval(dbInterval);
+            dbInterval = setInterval(() => {
+                if (!isPlaying) return;
+                analyser.getByteTimeDomainData(dataArray);
+                let sum = 0; for (let i = 0; i < dataArray.length; i++) { const v = dataArray[i] - 128; sum += v * v; }
+                const rms = Math.sqrt(sum / dataArray.length);
+                // Map to 0..120 dB approx for UI
+                const level = Math.min(120, Math.max(0, Math.round(rms * 0.95)));
+                const percent = (level / 120) * 100;
+                dbBar.style.width = percent + '%';
+                dbValue.textContent = level + ' dB';
+            }, 120);
+        }
+
+        optimizeDeviceBtn.addEventListener('click', () => {
+            let optimalFreq = 165;
+            if (/iOS/.test(deviceType)) optimalFreq = 165; else if (/Android/.test(deviceType)) optimalFreq = 200; else optimalFreq = 250;
+            setPreset(optimalFreq);
+            powerLevelSlider.value = 3; powerValue.textContent = 3; if (isPlaying) updateHarmonics();
+            showModal('success', `Tối ưu hóa cho ${deviceType}: ${optimalFreq}Hz với cường độ cao`);
+        });
+
+        guideBtn.addEventListener('click', () => {
+            showModal('success', 'Hướng dẫn:\n1. Tăng âm lượng tối đa.\n2. Chọn tần số (165Hz khuyến nghị).\n3. Chọn loại sóng mạnh mẽ như Power.\n4. Bắt đầu.\n5. Úp loa xuống.\n6. Chờ hoàn thành.');
+        });
+
+        deviceDetailsBtn.addEventListener('click', () => {
+            const details = `Hệ điều hành: ${deviceType}\nTrình duyệt: ${navigator.userAgent}\nĐộ phân giải: ${window.screen.width}x${window.screen.height}`;
+            showModal('success', details);
+        });
+
+        darkModeBtn.addEventListener('click', () => {
+            const isDark = document.body.classList.toggle('dark');
+            const icon = darkModeBtn.querySelector('i');
+            if (isDark) { icon.classList.replace('fa-moon', 'fa-sun'); localStorage.setItem('theme', 'dark'); }
+            else { icon.classList.replace('fa-sun', 'fa-moon'); localStorage.setItem('theme', 'light'); }
+        });
+        // Init theme from preference
+        (function initTheme(){
+            const saved = localStorage.getItem('theme');
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const shouldDark = saved ? saved === 'dark' : prefersDark;
+            if (shouldDark) { document.body.classList.add('dark'); darkModeBtn.querySelector('i').classList.replace('fa-moon', 'fa-sun'); }
+        })();
+
+        fullscreenBtn.addEventListener('click', () => {
+            const el = document.documentElement;
+            const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+            if (req) { req.call(el).catch(() => showModal('error', 'Không thể vào toàn màn hình.')); }
+            else { showModal('error', 'Trình duyệt không hỗ trợ toàn màn hình.'); }
+        });
+
+        testSoundBtn.addEventListener('click', async () => {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            await audioCtx.resume();
+            createOscillators();
+            updateWaveType(); updateFrequency(); updateVolume(); updateHarmonics();
+            startOscillators();
+            setTimeout(() => { stopOscillators(); }, 2000);
+        });
+
+        // Initialize default mode
+        switchMode('manual');
+    </script>
+</body>
+</html>
